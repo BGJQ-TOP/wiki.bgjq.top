@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /includes/
+Disallow: /pages/admin.php
+Disallow: /pages/login.php
+Disallow: /pages/register.php
+Disallow: /pages/seo-optimizer.php
+
+# 搜索结果页面不需要被索引
+Disallow: /pages/search.php
+
+Sitemap: https://wiki.bgjq.top/sitemap.xml
+Sitemap: https://wiki.bgjq.top/sitemap-index.xml
