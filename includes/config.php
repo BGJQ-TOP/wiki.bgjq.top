@@ -2,6 +2,28 @@
 if (!defined('CONFIG_INCLUDED')) {
     define('CONFIG_INCLUDED', true);
     
+    // 加载 .env 文件（如果存在）
+    $envFile = __DIR__ . '/../.env';
+    if (file_exists($envFile)) {
+        $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || $line[0] === '#') continue;
+            $pos = strpos($line, '=');
+            if ($pos !== false) {
+                $key = trim(substr($line, 0, $pos));
+                $value = trim(substr($line, $pos + 1));
+                // 去除引号
+                if ((($value[0] ?? '') === '"' && substr($value, -1) === '"') ||
+                    (($value[0] ?? '') === "'" && substr($value, -1) === "'")) {
+                    $value = substr($value, 1, -1);
+                }
+                putenv("$key=$value");
+                $_ENV[$key] = $value;
+            }
+        }
+    }
+    
     ini_set('memory_limit', '512M');
     ini_set('max_execution_time', 300);
     ini_set('post_max_size', '100M');
@@ -20,11 +42,14 @@ if (!defined('CONFIG_INCLUDED')) {
     define('CANONICAL_URL', 'https://wiki.bgjq.top');
     
     // AI 专用 API Keys（用于企业微信智能客服）
-    // 格式：单个 key 字符串，或多个 key 的数组
-    // 示例：define('AI_API_KEYS', 'your-secret-api-key-here');
-    // 示例：define('AI_API_KEYS', ['key1', 'key2']);
+    // 支持 .env 中用逗号分隔的多个 key，也支持数组形式
     if (!defined('AI_API_KEYS')) {
-        define('AI_API_KEYS', ['your-ai-api-key-1', 'your-ai-api-key-2', 'your-ai-api-key-3']);
+        $envKeys = getenv('AI_API_KEYS');
+        if ($envKeys) {
+            define('AI_API_KEYS', array_map('trim', explode(',', $envKeys)));
+        } else {
+            define('AI_API_KEYS', ['your-ai-api-key-1', 'your-ai-api-key-2', 'your-ai-api-key-3']);
+        }
     }
     
     if (session_status() == PHP_SESSION_NONE) {
