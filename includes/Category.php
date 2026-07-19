@@ -9,22 +9,30 @@ class Category {
         $this->db = Database::getInstance();
     }
 
+    private function isDatabaseAvailable() {
+        return $this->db !== null;
+    }
+
     public function getAll() {
+        if (!$this->isDatabaseAvailable()) return [];
         $sql = "SELECT * FROM categories ORDER BY name";
         return $this->db->fetchAll($sql);
     }
 
     public function getById($id) {
+        if (!$this->isDatabaseAvailable()) return null;
         $sql = "SELECT * FROM categories WHERE id = :id";
         return $this->db->fetchOne($sql, ['id' => $id]);
     }
 
     public function getBySlug($slug) {
+        if (!$this->isDatabaseAvailable()) return null;
         $sql = "SELECT * FROM categories WHERE slug = :slug";
         return $this->db->fetchOne($sql, ['slug' => $slug]);
     }
 
     public function getArticlesByCategory($categoryId, $limit = 20, $offset = 0) {
+        if (!$this->isDatabaseAvailable()) return [];
         $sql = "SELECT a.*, u.username as author_name 
                 FROM articles a 
                 INNER JOIN article_categories ac ON a.id = ac.article_id 
@@ -36,6 +44,7 @@ class Category {
     }
 
     public function getArticleCategories($articleId) {
+        if (!$this->isDatabaseAvailable()) return [];
         $sql = "SELECT c.* FROM categories c 
                 INNER JOIN article_categories ac ON c.id = ac.category_id 
                 WHERE ac.article_id = :article_id";
@@ -43,6 +52,7 @@ class Category {
     }
 
     public function getAllWithArticles() {
+        if (!$this->isDatabaseAvailable()) return [];
         $sql = "SELECT c.*, a.id as article_id, a.title as article_title, a.slug as article_slug 
                 FROM categories c 
                 LEFT JOIN article_categories ac ON c.id = ac.category_id 

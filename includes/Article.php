@@ -385,6 +385,9 @@ class Article {
 
     public function getPopular($limit = 10) {
         try {
+            if (!$this->isDatabaseAvailable()) {
+                return [];
+            }
             $sql = "SELECT a.*, u.username as author_name 
                     FROM articles a 
                     LEFT JOIN users u ON a.author_id = u.id 

@@ -121,7 +121,10 @@ function autoIndexNow() {
     $dataDir = dirname($cacheFile);
     
     if (!is_dir($dataDir)) {
-        mkdir($dataDir, 0755, true);
+        if (!@mkdir($dataDir, 0755, true)) {
+            error_log('[IndexNow] 无法创建 data 目录: ' . $dataDir);
+            return false;
+        }
     }
     
     $cache = file_exists($cacheFile) ? json_decode(file_get_contents($cacheFile), true) : [
